@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Hidroponik IoT</title>
+  <style>
+    /* ====== GLOBAL ====== */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #ffffff);
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #00796b;
+      margin-bottom: 5px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: #555;
+      font-size: 14px;
+      margin-top: 0;
+    }
+
+    /* ====== TABLE ====== */
+    table {
+      border-collapse: collapse;
+      margin: 30px auto;
+      width: 85%;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #00796b;
+      color: white;
+      text-transform: uppercase;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:hover {
+      background-color: #e0f2f1;
+      transition: background-color 0.2s;
+    }
+
+    /* ====== FOOTER ====== */
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      margin-top: 30px;
+    }
+
+    .loading {
+      text-align: center;
+      color: #009879;
+      font-weight: bold;
+      padding: 15px;
+    }
+
+    .error {
+      text-align: center;
+      color: red;
+      font-weight: bold;
+      padding: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📊 Dashboard Hidroponik IoT</h1>
+  <p class="subtitle">Monitoring suhu, kelembapan, dan intensitas cahaya secara real-time</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Suhu (°C)</th>
+        <th>Kelembapan (%)</th>
+        <th>Intensitas Cahaya (Lux)</th>
+        <th>Waktu</th>
+      </tr>
+    </thead>
+    <tbody id="data-table">
+      <tr><td colspan="5" class="loading">Memuat data...</td></tr>
+    </tbody>
+  </table>
+
+  <footer>
+    &copy; 2025 Sistem Hidroponik IoT | Data diperbarui otomatis setiap 5 detik
+  </footer>
+
+  <script>
+    async function ambilData() {
+      try {
+        const response = await fetch('http://localhost:8000/api/data_sensor');
+        const data = await response.json();
+
+        const tbody = document.getElementById('data-table');
+        tbody.innerHTML = '';
+
+        data.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${row.id ?? row.ID}</td>
+            <td>${row.suhu ?? row.Suhu}</td>
+            <td>${row.humidity ?? row.Humidity}</td>
+            <td>${row.lux ?? row.Lux}</td>
+            <td>${row.timestamp ? new Date(row.timestamp).toLocaleString() : 
+                row.Timestamp ? new Date(row.Timestamp).toLocaleString() : '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+      } catch (error) {
+        document.getElementById('data-table').innerHTML = 
+          `<tr><td colspan="5" class="error">⚠️ Gagal memuat data!</td></tr>`;
+        console.error(error);
+      }
+    }
+
+    ambilData();
+    setInterval(ambilData, 5000); // update otomatis setiap 5 detik
+  </script>
+</body>
+</html>
